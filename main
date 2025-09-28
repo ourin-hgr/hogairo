@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title鳳凱楼 コミュニティ検索ページ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #fafafa;
+            color: #333;
+        }
+
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #f8f8f8;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #41c9b4;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(65, 201, 180, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            text-decoration: none;
+            color: #666;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .filter-tab:hover,
+        .filter-tab.active {
+            background: #41c9b4;
+            color: white;
+            border-color: #41c9b4;
+        }
+
+        .communities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .community-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .community-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            padding: 25px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .platform-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .line-badge {
+            background: #00C300;
+            color: white;
+        }
+
+        .discord-badge {
+            background: #5865F2;
+            color: white;
+        }
+
+        .community-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .community-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .member-count {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-content {
+            padding: 25px;
+        }
+
+        .community-description {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 25px;
+        }
+
+        .tag {
+            background: #f0f8ff;
+            color: #4a90e2;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .join-button {
+            display: block;
+            width: 100%;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #41c9b4, #36b3a0);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .join-button:hover {
+            background: linear-gradient(135deg, #36b3a0, #2a9d8b);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(65, 201, 180, 0.3);
+        }
+
+        /* 検索機能のCSS実装 */
+        .search-input:placeholder-shown + .search-results {
+            display: none;
+        }
+
+        .community-card[data-searchable] {
+            display: block;
+        }
+
+        /* タグフィルタ機能（CSSのみ） */
+        #gaming:checked ~ .communities-grid .community-card:not([data-tags*="gaming"]) {
+            display: none;
+        }
+        
+        #tech:checked ~ .communities-grid .community-card:not([data-tags*="tech"]) {
+            display: none;
+        }
+        
+        #creative:checked ~ .communities-grid .community-card:not([data-tags*="creative"]) {
+            display: none;
+        }
+        
+        #lifestyle:checked ~ .communities-grid .community-card:not([data-tags*="lifestyle"]) {
+            display: none;
+        }
+        
+        #study:checked ~ .communities-grid .community-card:not([data-tags*="study"]) {
+            display: none;
+        }
+
+        /* ラジオボタンがチェックされた時のタブスタイル */
+        #all:checked ~ .filter-tabs label[for="all"],
+        #gaming:checked ~ .filter-tabs label[for="gaming"],
+        #tech:checked ~ .filter-tabs label[for="tech"],
+        #creative:checked ~ .filter-tabs label[for="creative"],
+        #lifestyle:checked ~ .filter-tabs label[for="lifestyle"],
+        #study:checked ~ .filter-tabs label[for="study"] {
+            background: #41c9b4;
+            color: white;
+            border-color: #41c9b4;
+        }
+
+        /* レスポンシブデザイン */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-container {
+                max-width: none;
+            }
+
+            .communities-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .community-card {
+                margin: 0 10px;
+            }
+
+            .filter-tabs {
+                justify-content: center;
+            }
+        }
+
+        .footer {
+            background: white;
+            border-top: 1px solid #e5e5e5;
+            padding: 40px 0;
+            text-align: center;
+            color: #666;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo">コミュニティハブ</a>
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="コミュニティを検索..." 
+                           id="search-input">
+                    <span class="search-icon">🔍</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="filter-tabs">
+            <input type="radio" id="all" name="filter" checked style="display:none;">
+            <label for="all" class="filter-tab active">すべて</label>
+            
+            <input type="radio" id="gaming" name="filter" style="display:none;">
+            <label for="gaming" class="filter-tab">ゲーム</label>
+            
+            <input type="radio" id="tech" name="filter" style="display:none;">
+            <label for="tech" class="filter-tab">技術</label>
+            
+            <input type="radio" id="creative" name="filter" style="display:none;">
+            <label for="creative" class="filter-tab">クリエイティブ</label>
+            
+            <input type="radio" id="lifestyle" name="filter" style="display:none;">
+            <label for="lifestyle" class="filter-tab">ライフスタイル</label>
+            
+            <input type="radio" id="study" name="filter" style="display:none;">
+            <label for="study" class="filter-tab">学習</label>
+        </div>
+
+        <div class="communities-grid" id="communities-grid">
+            <!-- コミュニティカード1 -->
+            <div class="community-card" data-tags="雑談 相談 赤星部隊 技術集団 赤雲 bot 同盟 ライブトーク ライト" data-searchable="赤星部隊 雑談 相談 技術集団 赤雲 bot 同盟 ライブトーク ライト">
+                <div class="card-header">
+                    <span class="platform-badge line-badge">LINE</span>
+                    <h2 class="community-title">赤星部隊</h2>
+                    <div class="community-meta">
+                        <span>📈 アクティブ</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p class="community-description">
+                        宣戦布告等一切受け付けません
+                    </p>
+                    <div class="tags">
+                        <span class="tag">雑談</span>
+                        <span class="tag">相談</span>
+                        <span class="tag">赤星部隊</span>
+                        <span class="tag">技術集団</span>
+                        <span class="tag">赤雲</span>
+                        <span class="tag">bot</span>
+                        <span class="tag">同盟</span>
+                        <span class="tag">ライブトーク</span>
+                        <span class="tag">ライト</span>
+                    </div>
+                    <a href="https://line.me/ti/g/example1" class="join-button">オープンチャットに参加</a>
+                </div>
+            </div>
+
+            <!-- コミュニティカード2 -->
+            <div class="community-card" data-tags="小学生 中学生 高校生 社会人 雑談" data-searchable="避難所 小学生 中学生 高校生 大学生 社会人 雑談 ライブトーク">
+                <div class="card-header">
+                    <span class="platform-badge line-badge">LINE</span>
+                    <h2 class="community-title">**避難所(小学生＆中学生＆高校生＆大学生＆社会人の雑談)</h2>
+                    <div class="community-meta">
+                        <span>💡 雑談交流</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p class="community-description">
+                        **再建しました。5/25 抜けるなら通知回避部屋に行ってください。 抜けする奴は再加入禁止＆通報します。 ライブトーク多め。下ネタ、趣味の会話などなんでもありですが相手が不快感を示したらやめてください。
+                    </p>
+                    <div class="tags">
+                        <span class="tag">小学生</span>
+                        <span class="tag">中学生</span>
+                        <span class="tag">高校生</span>
+                        <span class="tag">社会人</span>
+                        <span class="tag">雑談</span>
+                    </div>
+                    <a href="https://line.me/ti/g/example2" class="join-button">オープンチャットに参加</a>
+                </div>
+            </div>
+
+            <!-- コミュニティカード3 -->
+            <div class="community-card" data-tags="ゲーム 雑談 プログラミング" data-searchable="ZERO オプ ゲーム 雑談 プログラミング Prometheus erika white out BAR ぬえぽよぽよぽよ 自治区">
+                <div class="card-header">
+                    <span class="platform-badge line-badge">LINE</span>
+                    <h2 class="community-title">ZERO</h2>
+                    <div class="community-meta">
+                        <span>🎨 総合コミュニティ</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p class="community-description">
+                        旧ZEROオプです。 基本的になんでもやってます。 傘下 ・Prometheus ・erika ・𝖜𝖍𝖎𝖙𝖊 𝖔𝖚𝖙 ・BAR ・ぬえぽよぽよぽよ　ZERO自治区
+                    </p>
+                    <div class="tags">
+                        <span class="tag">ゲーム</span>
+                        <span class="tag">雑談</span>
+                        <span class="tag">プログラミング</span>
+                    </div>
+                    <a href="https://line.me/ti/g/example3" class="join-button">オープンチャットに参加</a>
+                </div>
+            </div>
+
+            <!-- コミュニティカード4 -->
+            <div class="community-card" data-tags="音速鬼族 雑談" data-searchable="本家 音速鬼族 雑談">
+                <div class="card-header">
+                    <span class="platform-badge line-badge">LINE</span>
+                    <h2 class="community-title">**【本家】音速鬼族**</h2>
+                    <div class="community-meta">
+                        <span>🏃 音速コミュニティ</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p class="community-description">
+                        現在未設定
+                    </p>
+                    <div class="tags">
+                        <span class="tag">音速鬼族</span>
+                        <span class="tag">雑談</span>
+                    </div>
+                    <a href="https://line.me/ti/g/example4" class="join-button">オープンチャットに参加</a>
+                </div>
+            </div>
+
+            <!-- コミュニティカード5 -->
+            <div class="community-card" data-tags="雑談 依頼 ゲーム" data-searchable="にんげん組 赫焉圏 雑談 依頼 ゲーム">
+                <div class="card-header">
+                    <span class="platform-badge line-badge">LINE</span>
+                    <h2 class="community-title">にんげん組</h2>
+                    <div class="community-meta">
+                        <span>📚 所属コミュニティ</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p class="community-description">
+                        赫焉圏所属
+                    </p>
+                    <div class="tags">
+                        <span class="tag">雑談</span>
+                        <span class="tag">依頼</span>
+                        <span class="tag">ゲーム</span>
+                    </div>
+                    <a href="https://line.me/ti/g/example5" class="join-button">オープンチャットに参加</a>
+                </div>
+            </div>
+
+            <!-- コミュニティカード6 -->
+            <div class="community-card" data-tags="荒い組 雑談" data-searchable="荒い組 猫派 雑談">
+                <div class="card-header">
+                    <span class="platform-badge line-badge">LINE</span>
+                    <h2 class="community-title">荒い組</h2>
+                    <div class="community-meta">
+                        <span>🐱 猫派コミュニティ</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p class="community-description">
+                        猫派
+                    </p>
+                    <div class="tags">
+                        <span class="tag">荒い組</span>
+                        <span class="tag">雑談</span>
+                    </div>
+                    <a href="https://line.me/ti/g/example6" class="join-button">オープンチャットに参加</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 鳳凱楼グループ</p>
+        </div>
+    </footer>
+
+
+</body>
+</html>
